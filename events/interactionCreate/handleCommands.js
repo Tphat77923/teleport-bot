@@ -1,3 +1,4 @@
+const { MessageFlags } = require('discord.js');
 const { devs, testServer } = require('../../config.json');
 const getLocalCommands = require('../../utils/getLocalCommands');
 
@@ -17,7 +18,7 @@ module.exports = async (client, interaction) => {
       if (!devs.includes(interaction.member.id)) {
         interaction.reply({
           content: 'This command is only for developers.',
-          ephemeral: true,
+          flags: MessageFlags.Ephemeral,
         });
         return;
       }
@@ -27,7 +28,7 @@ module.exports = async (client, interaction) => {
       if (!(interaction.guild.id === testServer)) {
         interaction.reply({
           content: 'This command cannot be ran here.',
-          ephemeral: true,
+          flags: MessageFlags.Ephemeral,
         });
         return;
       }
@@ -38,7 +39,7 @@ module.exports = async (client, interaction) => {
         if (!interaction.member.permissions.has(permission)) {
           interaction.reply({
             content: 'You do not have enough permissions to run this command.',
-            ephemeral: true,
+            flags: MessageFlags.Ephemeral,
           });
           return;
         }
@@ -52,7 +53,7 @@ module.exports = async (client, interaction) => {
         if (!bot.permissions.has(permission)) {
           interaction.reply({
             content: "I don't have enough permissions to run this command.",
-            ephemeral: true,
+            flags: MessageFlags.Ephemeral,
           });
           return;
         }
@@ -63,7 +64,7 @@ module.exports = async (client, interaction) => {
   } catch (error) {
     interaction.reply({
       content: 'There was an error running this command.',
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
     console.log(`⛔ There was an error running this command: ${error}`);
   }

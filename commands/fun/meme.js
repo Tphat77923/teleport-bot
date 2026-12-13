@@ -1,24 +1,14 @@
-const { Client, Interaction, EmbedBuilder, ApplicationCommandOptionType } = require('discord.js');
-const fetch = require('node-fetch');
+const { EmbedBuilder } = require('discord.js');
+const remoteCommand = require('../../utils/remoteCommand');
 
 module.exports = {
   name: 'meme',
   category: '😀fun',
   description: 'Get a random meme!',
-  callback: async (client, interaction) => {
-    const imgflipAPI = 'https://api.imgflip.com/get_memes';
-    const response = await fetch(imgflipAPI);
-    const memeData = await response.json();
-
-    const randomMeme = memeData.data.memes[Math.floor(Math.random() * memeData.data.memes.length)];
-      if(!randomMeme) console.log('no')
-    const embed = new EmbedBuilder()
-      .setTitle(randomMeme.name)
-      .setImage(randomMeme.url)
-      .setColor('#ff69b4')
-      .setFooter({ text: `Requested by ${interaction.user.tag}` })
-      .setTimestamp();
-
-    await interaction.reply({ embeds: [embed] });
-  }
+  callback: remoteCommand(async (api, interaction) => {
+    const meme = await api.meme();
+    const embed = new EmbedBuilder().setTitle(meme.name.slice(0, 256)).setImage(meme.url)
+      .setColor('#ff69b4').setFooter({ text: 'Requested by ' + interaction.user.tag }).setTimestamp();
+    return { embeds: [embed] };
+  }),
 };

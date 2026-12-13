@@ -1,38 +1,21 @@
-const { Client, Interaction, AttachmentBuilder, ApplicationCommandOptionType, EmbedBuilder} = require('discord.js')
-const fetch = require('node-fetch')
+const { EmbedBuilder, ApplicationCommandOptionType } = require('discord.js');
+const remoteCommand = require('../../utils/remoteCommand');
 
 module.exports = {
-    name :'jail',
-    category: '😀fun',
-    description:'Jail your friend!',
-    options: [
-        {
-            name: 'user',
-            type: ApplicationCommandOptionType.User,
-            description: 'The user you want to jail',
-            required: true,
-        }
-    ],
-    /**
-     * 
-     * @param {Client} client 
-     * @param {Interaction} interaction 
-     */
-    callback: async (client, interaction) => {
-        //
-        const user = interaction.options.getUser('user');
-        const url = `https://api.popcat.xyz/jail?image=${user.displayAvatarURL()}`
-        await interaction.deferReply();
-        const response = await fetch(url);
-        const buffer = await response.buffer();
-        const attachment = new AttachmentBuilder(buffer, { name: 'jail.jpg' });
-        const embed = new EmbedBuilder()
-            .setDescription(`${user.username} is going to be jail!`)
-            .setImage(`attachment://jail.jpg`);
-
-        interaction.editReply({
-            embeds: [embed],
-            files: [attachment],
-        });
-}
-}
+  name: 'jail',
+  category: '😀fun',
+  description: 'Jail your friend!',
+  options: [{
+    name: 'user',
+    description: 'The user you want to jail',
+    type: ApplicationCommandOptionType.User,
+    required: true,
+  }],
+  callback: remoteCommand(async (api, interaction) => {
+    const user = interaction.options.getUser('user');
+    const file = await api.jail(user.displayAvatarURL({ extension: 'png', size: 256 }));
+    const embed = new EmbedBuilder().setDescription(user.username + ' is going to jail!')
+      .setImage('attachment://' + file.name);
+    return { embeds: [embed], files: [file] };
+  }),
+};

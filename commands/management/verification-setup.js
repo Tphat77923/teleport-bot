@@ -1,3 +1,4 @@
+const { MessageFlags } = require('discord.js');
 const { Client, Interaction, ApplicationCommandOptionType, PermissionFlagsBits, EmbedBuilder, ButtonBuilder, ChannelType, ActionRowBuilder, ButtonStyle } = require('discord.js');
 const Verification = require('../../models/Verification')
 
@@ -76,7 +77,7 @@ module.exports = {
             if (!channel || channel.type !== ChannelType.GuildText) {
                 interaction.followUp({
                     content: 'The channel must be a text channel.',
-                    ephemeral: true,
+                    flags: MessageFlags.Ephemeral,
                 });
                 return;
             }
@@ -129,7 +130,7 @@ module.exports = {
                 if (!channel || channel.type !== ChannelType.GuildText) {
                     interaction.reply({
                         content: 'The channel must be a text channel.',
-                        ephemeral: true,
+                        flags: MessageFlags.Ephemeral,
                     });
                     return;
                 }
@@ -137,7 +138,7 @@ module.exports = {
                     guildId: interaction.guildId,
                     channelId: channel.id
                 }
-                await interaction.deferReply({ ephemeral: true })
+                await interaction.deferReply({ flags: MessageFlags.Ephemeral })
                 const channelExistsInDb = await Verification.exists(query)
                 if (!channelExistsInDb){
                     return interaction.followUp('That channel is not configured for verify.')

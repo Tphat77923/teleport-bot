@@ -33,6 +33,7 @@ const { coinemoji } = require('../../config.json');
   
 
   
+      await interaction.deferReply();
       const mentionedUserId = interaction.options.get('target-user')?.value;
       const targetUserId = mentionedUserId || interaction.member.id;
       const targetUserObj = await interaction.guild.members.fetch(targetUserId);
@@ -50,7 +51,7 @@ const { coinemoji } = require('../../config.json');
         );
         return;
       }
-        await interaction.deferReply();
+
       let allLevels = await Level.find({ guildId: interaction.guild.id }).select(
         '-_id userId level xp'
       );
@@ -66,12 +67,12 @@ const { coinemoji } = require('../../config.json');
       let currentRank = allLevels.findIndex((lvl) => lvl.userId === targetUserId) + 1;
 
       const rank = new canvacord.Rank()
-        .setAvatar(targetUserObj.user.displayAvatarURL({ size: 256 }))
+        .setAvatar(targetUserObj.user.displayAvatarURL({ size: 256, extension: 'png' }))
         .setRank(currentRank)
         .setLevel(fetchedLevel.level)
         .setCurrentXP(fetchedLevel.xp)
         .setRequiredXP(calculateLevelXp(fetchedLevel.level + 1))
-        .setStatus(targetUserObj.presence.status)
+        .setStatus(targetUserObj.presence?.status ?? 'offline')
         .setProgressBar('#a600ff', 'COLOR')
         .setUsername(targetUserObj.user.username)
         .setDiscriminator(targetUserObj.user.discriminator);

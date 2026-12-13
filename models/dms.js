@@ -10,6 +10,7 @@ const dmsSchema = new Schema({
         type: String,
         required: true,
     },
+    challengeId: String,
     captcha: {
         type: String,
         required: true,

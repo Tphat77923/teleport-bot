@@ -2,3 +2,4 @@ node_modules
 .env
 git-commit.txt
 .gitignore
+api.test.js

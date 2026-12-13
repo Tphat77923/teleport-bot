@@ -1,3 +1,4 @@
+const { Events } = require('discord.js');
 const path = require('path');
 const getAllFiles = require('../utils/getAllFiles');
 
@@ -10,7 +11,7 @@ module.exports = (client) => {
 
     const eventName = eventFolder.replace(/\\/g, '/').split('/').pop();
 
-    client.on(eventName, async (arg, arg2) => {
+    client.on(eventName === 'ready' ? Events.ClientReady : eventName, async (arg, arg2) => {
       for (const eventFile of eventFiles) {
         const eventFunction = require(eventFile);
         await eventFunction(client, arg, arg2);
